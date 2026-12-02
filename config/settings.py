@@ -9,7 +9,14 @@ load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = "django-insecure-student-management-development-key"
 DEBUG = True
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        "ALLOWED_HOSTS",
+        "localhost,127.0.0.1,kbc-pythondjango.vercel.app",
+    ).split(",")
+    if host.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
