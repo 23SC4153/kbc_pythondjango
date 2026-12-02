@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Programs{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Directory</span>
+        <h1>Programs</h1>
+    </div>
+    {% if user.can_manage_academics %}
+    <a class="button" href="{% url 'program_create' %}">+ Add program</a>
+    {% endif %}
+</div>
+<form method="get" class="search-bar">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search programs by name, code, description..." aria-label="Search programs">
+    <button type="submit">Search</button>
+</form>
+{% if programs %}
+<table>
+    <thead><tr><th>Code</th><th>Name</th><th>Duration</th><th>Subjects</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for program in programs %}
+    <tr>
+        <td data-label="Code"><span class="name">{{ program.code }}</span></td>
+        <td data-label="Name">{{ program.name }}</td>
+        <td data-label="Duration">{{ program.duration_years }} year{{ program.duration_years|pluralize }}</td>
+        <td data-label="Subjects">{{ program.subjects.count }}</td>
+        <td data-label="Actions" class="actions">
+            {% if user.can_manage_academics %}
+            <a class="button secondary" href="{% url 'program_update' program.pk %}">Edit</a>
+            <a class="button danger" href="{% url 'program_delete' program.pk %}">Delete</a>
+            {% else %}—{% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No programs found</h2>
+    <p>Try a different search{% if user.can_manage_academics %}, or add your first program to get started{% endif %}.</p>
+    {% if user.can_manage_academics %}
+    <a class="button" href="{% url 'program_create' %}">+ Add program</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Administrator</span>
+        <h1>Hello, {{ user.display_name }}</h1>
+        <p>Everything in the system from one place.</p>
+    </div>
+</div>
+<div class="stats">
+    <div class="stat"><div class="value">{{ student_count }}</div><div class="label">Students</div></div>
+    <div class="stat"><div class="value">{{ teacher_count }}</div><div class="label">Teachers</div></div>
+    <div class="stat"><div class="value">{{ program_count }}</div><div class="label">Programs</div></div>
+    <div class="stat"><div class="value">{{ subject_count }}</div><div class="label">Subjects</div></div>
+    <div class="stat"><div class="value">{{ enrollment_count }}</div><div class="label">Enrollments</div></div>
+</div>
+<div class="card">
+    <h2>Manage</h2>
+    <div class="quick-links">
+        <a class="button" href="{% url 'student_list' %}">Students</a>
+        <a class="button" href="{% url 'teacher_list' %}">Teachers</a>
+        <a class="button secondary" href="{% url 'program_list' %}">Programs</a>
+        <a class="button secondary" href="{% url 'subject_list' %}">Subjects</a>
+        <a class="button secondary" href="{% url 'enrollment_list' %}">Enrollments</a>
+        <a class="button ghost" href="{% url 'password_change' %}">Change password</a>
+    </div>
+</div>
+{% endblock %}

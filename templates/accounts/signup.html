@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Student sign up{% endblock %}
+{% block content %}
+{% load crispy_forms_tags %}
+<div class="form-panel">
+    <span class="badge">Student account</span>
+    <h1>Sign up</h1>
+    <p>Create your student profile and login. Teacher and administrator accounts must be created by an existing administrator.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="form-actions">
+            <button type="submit">Create student account</button>
+            <a class="button ghost" href="{% url 'login' %}">Back to login</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

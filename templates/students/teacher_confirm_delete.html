@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Delete teacher{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 560px;">
+    <span class="badge">Danger zone</span>
+    <h1>Delete teacher</h1>
+    <p>Are you sure you want to delete <strong style="color:#dc2626;">{{ teacher }}</strong>? This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button class="danger" type="submit">Yes, delete</button>
+            <a class="button ghost" href="{% url 'teacher_list' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

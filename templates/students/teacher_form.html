@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_styles %}
+    .teacher-form-panel {
+        position: relative;
+        z-index: 1;
+        max-width: 620px;
+        padding: 38px clamp(22px, 6vw, 48px);
+        border: 1px solid rgba(180, 83, 9, 0.18);
+        border-radius: 26px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(255, 247, 237, 0.94));
+        box-shadow: 0 24px 70px rgba(120, 53, 15, 0.12), 0 2px 8px rgba(120, 53, 15, 0.05);
+        text-align: left;
+    }
+
+    .teacher-form-panel .badge {
+        color: #9a3412;
+        background: rgba(234, 88, 12, 0.1);
+        border-color: rgba(234, 88, 12, 0.24);
+        margin-bottom: 16px;
+    }
+
+    .teacher-form-panel h1 {
+        margin-bottom: 8px;
+        background-image: linear-gradient(100deg, #7c2d12, #c2410c 55%, #a16207);
+    }
+
+    .teacher-form-intro { margin-bottom: 26px; }
+    .teacher-form-panel form { text-align: left; }
+    .teacher-form-panel .form-label,
+    .teacher-form-panel form p label { color: #7c2d12; }
+    .teacher-form-panel input,
+    .teacher-form-panel textarea,
+    .teacher-form-panel select {
+        background: #fffdfa;
+        border-color: rgba(180, 83, 9, 0.25);
+        border-radius: 12px;
+    }
+    .teacher-form-panel input:focus,
+    .teacher-form-panel textarea:focus,
+    .teacher-form-panel select:focus {
+        border-color: #ea580c;
+        box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.14);
+    }
+    .teacher-form-panel button[type="submit"] {
+        background: linear-gradient(135deg, #ea580c, #c2410c);
+        box-shadow: 0 8px 20px rgba(194, 65, 12, 0.24);
+    }
+    .teacher-form-panel button[type="submit"]:hover {
+        box-shadow: 0 12px 26px rgba(194, 65, 12, 0.34);
+    }
+    .teacher-form-panel .button.ghost {
+        color: #9a3412;
+        background: rgba(234, 88, 12, 0.08);
+        border-color: rgba(234, 88, 12, 0.24);
+    }
+
+    html[data-theme="dark"] .teacher-form-panel {
+        border-color: rgba(251, 146, 60, 0.24);
+        background: linear-gradient(145deg, rgba(34, 30, 34, 0.97), rgba(39, 31, 29, 0.97));
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+    }
+    html[data-theme="dark"] .teacher-form-panel .badge {
+        color: #fdba74;
+        background: rgba(249, 115, 22, 0.12);
+        border-color: rgba(251, 146, 60, 0.28);
+    }
+    html[data-theme="dark"] .teacher-form-panel h1 {
+        background-image: linear-gradient(100deg, #fed7aa, #fb923c 55%, #fcd34d);
+    }
+    html[data-theme="dark"] .teacher-form-panel .form-label,
+    html[data-theme="dark"] .teacher-form-panel form p label { color: #fdba74; }
+    html[data-theme="dark"] .teacher-form-panel input,
+    html[data-theme="dark"] .teacher-form-panel textarea,
+    html[data-theme="dark"] .teacher-form-panel select {
+        background: #2a2527;
+        border-color: rgba(251, 146, 60, 0.25);
+    }
+    html[data-theme="dark"] .teacher-form-panel .button.ghost {
+        color: #fdba74;
+        background: rgba(249, 115, 22, 0.1);
+        border-color: rgba(251, 146, 60, 0.28);
+    }
+
+{% endblock %}
+{% block content %}
+{% load crispy_forms_tags %}
+<div class="form-panel teacher-form-panel">
+    <span class="badge">Teacher record</span>
+    <h1>{{ title }}</h1>
+    <p class="teacher-form-intro">Keep your teaching team details up to date.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="form-actions">
+            <button type="submit">Save</button>
+            <a class="button ghost" href="{% url 'teacher_list' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

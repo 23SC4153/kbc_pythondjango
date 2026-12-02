@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Edit my registration{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">My registration</span>
+        <h1>Edit my subjects</h1>
+        <p>Select the subjects you want to remain enrolled in.</p>
+    </div>
+</div>
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.subjects.errors %}
+            <ul class="errorlist">
+                {% for error in form.subjects.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+        {% for group in groups %}
+        <div class="check-group">
+            <h3>{{ group.program }}</h3>
+            {% for subject in group.subjects %}
+            <label class="check-item">
+                <input type="checkbox" name="subjects" value="{{ subject.pk }}"
+                    {% if subject.pk|stringformat:"s" in selected_ids %}checked{% endif %}>
+                <span class="code">{{ subject.code }}</span>
+                <span>{{ subject.name }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        {% empty %}
+        <p>No subjects are available to add.</p>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit">Save registration</button>
+            <a class="button ghost" href="{% url 'my_subjects' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

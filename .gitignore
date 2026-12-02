@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+db.sqlite3
+media/
+staticfiles/
+backup_students.json
+kbc_django_python/

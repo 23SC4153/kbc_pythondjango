@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% load crispy_forms_tags %}
+<div class="form-panel">
+    <span class="badge">Form</span>
+    <h1>{{ title }}</h1>
+    {% if form.instance.pk %}<p>Student ID: {{ form.instance.pk }}</p>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="form-actions">
+            <button type="submit">Save</button>
+            <a class="button ghost" href="{% url 'student_list' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

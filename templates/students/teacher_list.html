@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Directory</span>
+        <h1>Teachers</h1>
+    </div>
+    <a class="button" href="{% url 'teacher_create' %}">+ Add teacher</a>
+</div>
+<form method="get" class="search-bar">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search teachers by name, email, department..." aria-label="Search teachers">
+    <button type="submit">Search</button>
+</form>
+{% if teachers %}
+<table>
+    <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Subjects</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for teacher in teachers %}
+    <tr>
+        <td data-label="Name"><span class="name">{{ teacher.first_name }} {{ teacher.last_name }}</span></td>
+        <td data-label="Email">{{ teacher.email }}</td>
+        <td data-label="Department">{{ teacher.department|default:"—" }}</td>
+        <td data-label="Subjects">{{ teacher.subjects.count }}</td>
+        <td data-label="Actions" class="actions">
+            <a class="button secondary" href="{% url 'teacher_update' teacher.pk %}">Edit</a>
+            <a class="button danger" href="{% url 'teacher_delete' teacher.pk %}">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No teachers found</h2>
+    <p>Try a different search, or add your first teacher to get started.</p>
+    <a class="button" href="{% url 'teacher_create' %}">+ Add teacher</a>
+</div>
+{% endif %}
+{% endblock %}

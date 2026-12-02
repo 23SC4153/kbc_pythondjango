@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ student }}'s enrollments{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Student enrollments</span>
+        <h1>{{ student }}</h1>
+        <p>Student ID: {{ student.pk }} · {{ student.email }} · {{ student.course }}</p>
+    </div>
+    <div class="actions">
+        <a class="button secondary" href="{% url 'enrollment_student_edit' student.pk %}">Edit</a>
+        <a class="button ghost" href="{% url 'enrollment_list' %}">Back to enrollments</a>
+    </div>
+</div>
+{% if enrollments %}
+<table>
+    <thead><tr><th>Code</th><th>Subject</th><th>Program</th><th>Teachers</th><th>Enrolled</th></tr></thead>
+    <tbody>
+    {% for enrollment in enrollments %}
+    <tr>
+        <td data-label="Code"><span class="name">{{ enrollment.subject.code }}</span></td>
+        <td data-label="Subject">{{ enrollment.subject.name }}</td>
+        <td data-label="Program">{{ enrollment.subject.program }}</td>
+        <td data-label="Teachers">
+            {% for teacher in enrollment.subject.teachers.all %}{{ teacher }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+        </td>
+        <td data-label="Enrolled">{{ enrollment.enrolled_at }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No subjects enrolled</h2>
+    <p>This student is not currently enrolled in any subjects.</p>
+</div>
+{% endif %}
+{% endblock %}

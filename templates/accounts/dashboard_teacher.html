@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Teacher dashboard{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Teacher</span>
+        <h1>Hello, {{ user.display_name }}</h1>
+        <p>{% if teacher %}Department: {{ teacher.department|default:"—" }}{% else %}Your account is not linked to a teacher record yet.{% endif %}</p>
+    </div>
+    <div class="quick-links">
+        <a class="button" href="{% url 'program_create' %}">+ Add program</a>
+        <a class="button secondary" href="{% url 'subject_create' %}">+ Add subject</a>
+    </div>
+</div>
+<div class="stats">
+    <div class="stat"><div class="value">{{ subjects|length }}</div><div class="label">My subjects</div></div>
+    <div class="stat"><div class="value">{{ program_count }}</div><div class="label">Programs</div></div>
+</div>
+<div class="toolbar"><h2>Subjects I teach</h2></div>
+{% if subjects %}
+<table>
+    <thead><tr><th>Code</th><th>Subject</th><th>Program</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for subject in subjects %}
+    <tr>
+        <td data-label="Code"><span class="name">{{ subject.code }}</span></td>
+        <td data-label="Subject">{{ subject.name }}</td>
+        <td data-label="Program">{{ subject.program }}</td>
+        <td data-label="Actions" class="actions">
+            <a class="button secondary" href="{% url 'subject_update' subject.pk %}">Edit</a>
+            <a class="button secondary" href="{% url 'subject_delete' subject.pk %}">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No subjects assigned yet</h2>
+    <p>Add a subject and assign yourself to it, or ask the administrator.</p>
+    <a class="button" href="{% url 'subject_create' %}">+ Add subject</a>
+</div>
+{% endif %}
+<div class="quick-links" style="margin-top:18px;">
+    <a class="button ghost" href="{% url 'program_list' %}">Manage programs</a>
+    <a class="button ghost" href="{% url 'subject_list' %}">Manage subjects</a>
+    <a class="button ghost" href="{% url 'password_change' %}">Change password</a>
+</div>
+{% endblock %}

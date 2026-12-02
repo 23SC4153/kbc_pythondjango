@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Enroll in subjects{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Enrollment</span>
+        <h1>Enroll in subjects</h1>
+        <p>Tick every subject you want this term and confirm once — you can select several at a time.</p>
+    </div>
+    <a class="button secondary" href="{% url 'my_subjects' %}">My subjects ({{ enrolled_count }})</a>
+</div>
+
+{% if form.subjects.errors or form.non_field_errors %}
+    <ul class="errorlist">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        {% for error in form.subjects.errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    {% if groups %}
+        {% for group in groups %}
+        <div class="check-group">
+            <h3>{{ group.program }}</h3>
+            {% for subject in group.subjects %}
+            <label class="check-item">
+                <input type="checkbox" name="subjects" value="{{ subject.pk }}"
+                    {% if subject.pk|stringformat:"s" in selected_ids %}checked{% endif %}>
+                <span class="code">{{ subject.code }}</span>
+                <span>{{ subject.name }}</span>
+                <span class="muted">
+                    {% with teachers=subject.teachers.all %}
+                        {% if teachers %}{{ teachers|join:", " }}{% else %}No teacher assigned{% endif %}
+                    {% endwith %}
+                </span>
+            </label>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit">Enroll in selected subjects</button>
+            <a class="button ghost" href="{% url 'dashboard' %}">Cancel</a>
+        </div>
+    {% else %}
+        <div class="empty">
+            <h2>You are already enrolled in every subject</h2>
+            <p>There is nothing else to add right now. Drop a subject from “My subjects” if you need to change your list.</p>
+            <a class="button" href="{% url 'my_subjects' %}">Go to my subjects</a>
+        </div>
+    {% endif %}
+</form>
+{% endblock %}

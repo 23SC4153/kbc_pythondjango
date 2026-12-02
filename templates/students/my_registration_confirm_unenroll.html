@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Unenroll from all subjects{% endblock %}
+{% block content %}
+<div class="form-panel">
+    <span class="badge">Confirm unenrollment</span>
+    <h1>Unenroll from all subjects?</h1>
+    <p>This will remove all subject registrations for {{ student }} (Student ID: {{ student.pk }}). This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button class="danger" type="submit">Unenroll from all subjects</button>
+            <a class="button ghost" href="{% url 'my_subjects' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="empty" style="max-width:560px;margin:40px auto;">
+    <span class="badge">403</span>
+    <h2>{{ title|default:"Access denied" }}</h2>
+    <p>{{ message|default:"Your account does not have permission to view this page." }}</p>
+    <a class="button" href="{% url 'dashboard' %}">Back to dashboard</a>
+</div>
+{% endblock %}

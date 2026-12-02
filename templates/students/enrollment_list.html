@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Subject enrollments{% endblock %}
+{% block content %}
+{% load crispy_forms_tags %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Academic records</span>
+        <h1>Subject enrollments</h1>
+    </div>
+</div>
+<div class="card">
+    <h2>Choose a student</h2>
+    <form method="get">
+        {{ student_form|crispy }}
+        <div class="form-actions">
+            <button type="submit">Show available subjects</button>
+        </div>
+    </form>
+</div>
+{% if selected_student %}
+<div class="card">
+    <h2>Register subjects for {{ selected_student }}</h2>
+    {% if form.subjects.errors %}
+        <ul class="errorlist">
+            {% for error in form.subjects.errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+    {% if groups %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="student" value="{{ selected_student.pk }}">
+        {% for group in groups %}
+        <div class="check-group">
+            <h3>{{ group.program }}</h3>
+            {% for subject in group.subjects %}
+            <label class="check-item">
+                <input type="checkbox" name="subjects" value="{{ subject.pk }}"
+                    {% if subject.pk|stringformat:"s" in selected_ids %}checked{% endif %}>
+                <span class="code">{{ subject.code }}</span>
+                <span>{{ subject.name }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit">Enroll in selected subjects</button>
+        </div>
+    </form>
+    {% else %}
+    <div class="empty">
+        <h2>No available subjects</h2>
+        <p>This student is already enrolled in every subject.</p>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="empty">
+    <h2>Select a student to continue</h2>
+    <p>Choose the student first to see the subjects they are not yet enrolled in.</p>
+</div>
+{% endif %}
+<div class="toolbar">
+    <h2>Enrolled students</h2>
+</div>
+{% if enrolled_students %}
+<table>
+    <thead><tr><th>Student ID</th><th>Student</th><th>Email</th><th>Subjects</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for student in enrolled_students %}
+    <tr>
+        <td data-label="Student ID">{{ student.pk }}</td>
+        <td data-label="Student"><span class="name">{{ student }}</span></td>
+        <td data-label="Email">{{ student.email }}</td>
+        <td data-label="Subjects">{{ student.subject_count }}</td>
+        <td data-label="Actions" class="actions">
+            <a class="button secondary" href="{% url 'enrollment_student_detail' student.pk %}">View</a>
+            <a class="button secondary" href="{% url 'enrollment_student_edit' student.pk %}">Edit</a>
+            <form method="post" action="{% url 'enrollment_student_unenroll' student.pk %}">
+                {% csrf_token %}
+                <button class="danger" type="submit">Unenroll</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No enrolled students yet</h2>
+    <p>Choose a student above and enroll them in one or more subjects.</p>
+</div>
+{% endif %}
+{% endblock %}

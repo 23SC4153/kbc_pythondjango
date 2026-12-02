@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Edit enrollments for {{ student }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Edit enrollments</span>
+        <h1>{{ student }}</h1>
+        <p>Student ID: {{ student.pk }} · Select the subjects this student should be enrolled in.</p>
+    </div>
+</div>
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.subjects.errors %}
+            <ul class="errorlist">
+                {% for error in form.subjects.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+        {% for group in groups %}
+        <div class="check-group">
+            <h3>{{ group.program }}</h3>
+            {% for subject in group.subjects %}
+            <label class="check-item">
+                <input type="checkbox" name="subjects" value="{{ subject.pk }}"
+                    {% if subject.pk|stringformat:"s" in selected_ids %}checked{% endif %}>
+                <span class="code">{{ subject.code }}</span>
+                <span>{{ subject.name }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit">Save enrollment changes</button>
+            <a class="button ghost" href="{% url 'enrollment_student_detail' student.pk %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

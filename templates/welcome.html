@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <span class="badge">Student Management</span>
+    <h1>Welcome to Student Management</h1>
+    <p>Manage your students easily and efficiently — a modern dashboard built with Django.</p>
+    {% if user.is_authenticated %}
+        <a class="button" href="{% url 'dashboard' %}">Open my dashboard →</a>
+    {% else %}
+        <a class="button" href="{% url 'login' %}">Log in →</a>
+    {% endif %}
+</section>
+{% endblock %}

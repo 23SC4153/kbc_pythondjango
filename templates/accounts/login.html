@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+{% load crispy_forms_tags %}
+<div class="form-panel">
+    <span class="badge">Secure sign in</span>
+    <h1>Log in</h1>
+    <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        {{ form.non_field_errors }}
+        {{ form.username|as_crispy_field }}
+        <p>
+            {{ form.password.label_tag }}
+            <span class="password-input-wrap">
+                {{ form.password }}
+                <button
+                    class="password-toggle"
+                    type="button"
+                    aria-label="Show password"
+                    aria-controls="id_password"
+                    aria-pressed="false"
+                    data-password-toggle
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" data-eye-open>
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" data-eye-closed hidden>
+                        <path d="m3 3 18 18"></path>
+                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
+                        <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8"></path>
+                        <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4-.8"></path>
+                    </svg>
+                </button>
+            </span>
+            {{ form.password.errors }}
+        </p>
+        <div class="form-actions">
+            <button type="submit">Log in</button>
+            <a class="button ghost" href="{% url 'welcome' %}">Back</a>
+        </div>
+        <p class="form-note">
+            Students and teachers sign in with their school email.
+            Your role decides which pages you can open.
+        </p>
+    </form>
+    <p class="form-note">
+        New student? <a href="{% url 'signup' %}">Create an account</a>.
+        Teacher and administrator accounts are created by an existing administrator.
+    </p>
+</div>
+<script>
+    const passwordInput = document.getElementById("id_password");
+    const passwordToggle = document.querySelector("[data-password-toggle]");
+    if (passwordInput && passwordToggle) {
+        const eyeOpen = passwordToggle.querySelector("[data-eye-open]");
+        const eyeClosed = passwordToggle.querySelector("[data-eye-closed]");
+        passwordToggle.addEventListener("click", () => {
+            const showPassword = passwordInput.type === "password";
+            passwordInput.type = showPassword ? "text" : "password";
+            passwordToggle.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+            passwordToggle.setAttribute("aria-pressed", String(showPassword));
+            eyeOpen.hidden = showPassword;
+            eyeClosed.hidden = !showPassword;
+        });
+    }
+</script>
+{% endblock %}

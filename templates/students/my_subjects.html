@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My subjects{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">My subjects</span>
+        <h1>My registration</h1>
+        <p>Student ID: {{ student.pk }} · {{ student }}</p>
+    </div>
+    <div class="actions">
+        {% if enrollments %}
+        <a class="button secondary" href="{% url 'my_registration_edit' %}">Edit registration</a>
+        <a class="button danger" href="{% url 'my_registration_unenroll' %}">Unenroll all</a>
+        {% endif %}
+        <a class="button" href="{% url 'enroll_subjects' %}">+ Enroll in more subjects</a>
+    </div>
+</div>
+{% if enrollments %}
+<table>
+    <thead><tr><th>Code</th><th>Subject</th><th>Program</th><th>Teachers</th><th>Enrolled</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for enrollment in enrollments %}
+    <tr>
+        <td data-label="Code"><span class="name">{{ enrollment.subject.code }}</span></td>
+        <td data-label="Subject">{{ enrollment.subject.name }}</td>
+        <td data-label="Program">{{ enrollment.subject.program }}</td>
+        <td data-label="Teachers">
+            {% for teacher in enrollment.subject.teachers.all %}{{ teacher }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+        </td>
+        <td data-label="Enrolled">{{ enrollment.enrolled_at }}</td>
+        <td data-label="Action">
+            <form method="post" action="{% url 'my_enrollment_delete' enrollment.pk %}">
+                {% csrf_token %}
+                <button class="danger" type="submit">Drop subject</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No subjects yet</h2>
+    <p>Pick your subjects for this term — you can select as many as you need in one go.</p>
+    <a class="button" href="{% url 'enroll_subjects' %}">Enroll in subjects</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Student Management{% endblock %}</title>
+    <script>
+        const savedTheme = localStorage.getItem("kbc-theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #faf8ff;
+            --bg-soft: #f3edfd;
+            --surface: #ffffff;
+            --surface-2: #f6f1ff;
+            --border: rgba(168, 85, 247, 0.22);
+            --border-strong: rgba(168, 85, 247, 0.4);
+            --text: #241538;
+            --text-muted: #6b5b85;
+            --purple: #a855f7;
+            --purple-2: #7c3aed;
+            --purple-glow: rgba(168, 85, 247, 0.3);
+            --red: #ef4444;
+            --red-2: #dc2626;
+            --red-glow: rgba(239, 68, 68, 0.28);
+            --green: #059669;
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background:
+                radial-gradient(900px 500px at 85% -10%, rgba(168, 85, 247, 0.14), transparent 60%),
+                radial-gradient(700px 450px at -10% 20%, rgba(239, 68, 68, 0.1), transparent 55%),
+                var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-top: 72px;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 16px 28px;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 17px;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            font-weight: 800;
+            color: white;
+            background: linear-gradient(135deg, var(--purple), var(--red-2));
+            box-shadow: 0 8px 24px var(--purple-glow);
+        }
+
+        nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        nav a, nav .nav-logout {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            transition: all .2s ease;
+            background: none;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: none;
+        }
+
+        nav a:hover, nav .nav-logout:hover {
+            color: var(--purple-2);
+            background: rgba(168, 85, 247, 0.12);
+            border-color: var(--border-strong);
+            transform: none;
+            filter: none;
+            box-shadow: none;
+        }
+
+        nav a[aria-current="page"], nav a[aria-current="page"]:hover {
+            color: var(--purple-2);
+            background: rgba(168, 85, 247, 0.18);
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.12), 0 0 16px var(--purple-glow);
+        }
+
+        nav .nav-logout { padding-top: 8px; padding-bottom: 8px; }
+
+        .nav-user {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--purple-2);
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 7px 14px;
+        }
+
+        nav button.theme-toggle {
+            padding: 9px 14px;
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            color: var(--text);
+            background: var(--surface);
+            box-shadow: none;
+            white-space: nowrap;
+        }
+
+        nav button.theme-toggle:hover {
+            transform: none;
+            filter: none;
+            background: var(--surface-2);
+            box-shadow: none;
+        }
+
+        main { max-width: 1040px; margin: 36px auto 60px; padding: 0 20px; }
+
+        h1 {
+            font-size: clamp(26px, 4vw, 36px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin: 0 0 8px;
+            background: linear-gradient(90deg, #4c1d95, #a855f7 55%, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        h2 { font-size: 20px; font-weight: 700; margin: 0 0 12px; letter-spacing: -0.02em; }
+
+        p { color: var(--text-muted); line-height: 1.65; margin: 0 0 14px; }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 24px 0 18px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            min-width: 260px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], input[type="email"], input[type="date"], input[type="search"],
+        input[type="password"], textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-strong);
+            background: #ffffff;
+            color: var(--text);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.16);
+        }
+
+        input::placeholder, textarea::placeholder { color: #9d8bb8; }
+
+        button, .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border-radius: var(--radius);
+            border: 0;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(135deg, var(--purple), var(--purple-2));
+            box-shadow: 0 8px 22px rgba(124, 58, 237, 0.35);
+            transition: transform .15s ease, box-shadow .2s ease, filter .2s;
+        }
+
+        button:hover, .button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 12px 28px rgba(124, 58, 237, 0.5);
+        }
+
+        button:active, .button:active { transform: translateY(0); }
+
+        .button.secondary, .button.ghost {
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid var(--border-strong);
+            box-shadow: none;
+            color: var(--purple-2);
+        }
+
+        .button.secondary:hover, .button.ghost:hover {
+            background: rgba(168, 85, 247, 0.22);
+            box-shadow: none;
+        }
+
+        .danger, button.danger, .button.danger {
+            background: linear-gradient(135deg, var(--red), var(--red-2));
+            box-shadow: 0 8px 22px var(--red-glow);
+        }
+
+        .danger:hover, button.danger:hover, .button.danger:hover {
+            box-shadow: 0 12px 28px rgba(239, 68, 68, 0.42);
+        }
+
+        .card {
+            background: linear-gradient(180deg, #ffffff, #fdfaff);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 26px;
+            box-shadow: 0 20px 50px rgba(76, 29, 149, 0.12);
+        }
+
+        .form-text {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .invalid-feedback, .is-invalid ~ .invalid-feedback {
+            display: block;
+            color: #b91c1c;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .is-invalid {
+            border-color: var(--red) !important;
+        }
+
+        .password-input-wrap { position: relative; display: block; }
+
+        .password-input-wrap input { padding-right: 52px; }
+
+        button.password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            width: 36px;
+            height: 36px;
+            padding: 6px;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            background: transparent;
+            box-shadow: none;
+        }
+
+        button.password-toggle:hover {
+            transform: translateY(-50%);
+            color: var(--purple-2);
+            background: rgba(168, 85, 247, 0.1);
+            box-shadow: none;
+        }
+
+        .password-toggle svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 1.8;
+        }
+
+        .form-panel {
+            max-width: 560px;
+            margin: 40px auto;
+            padding: 36px 34px;
+            border-radius: 24px;
+            background: transparent;
+            border: 1px dashed var(--border-strong);
+            backdrop-filter: none;
+            box-shadow: none;
+            text-align: center;
+        }
+
+        .form-panel .badge { margin-bottom: 14px; }
+        .form-panel h1 { margin-bottom: 26px; }
+        .form-panel form { text-align: left; }
+        .form-panel form p { max-width: 100%; margin-left: auto; margin-right: auto; }
+        .form-panel .form-actions { justify-content: center; margin-top: 24px; }
+        .form-panel input, .form-panel textarea, .form-panel select {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(6px);
+        }
+        form .mb-3 {
+            display: grid;
+            gap: 7px;
+            margin-bottom: 18px;
+        }
+        form .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #7c3aed;
+            letter-spacing: 0.02em;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 56px 30px;
+            border-radius: 24px;
+            background:
+                radial-gradient(600px 240px at 50% 0%, rgba(168, 85, 247, 0.18), transparent 70%),
+                linear-gradient(180deg, #ffffff, #f6f1ff);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 30px 70px rgba(76, 29, 149, 0.16), inset 0 1px 0 rgba(255,255,255,0.9);
+        }
+
+        .hero h1 { font-size: clamp(32px, 5vw, 52px); margin-bottom: 14px; }
+        .hero p { font-size: 17px; max-width: 560px; margin: 0 auto 28px; color: #7c3aed; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--red-2);
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.32);
+            margin-bottom: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(76, 29, 149, 0.12);
+        }
+
+        thead th {
+            background: linear-gradient(180deg, rgba(124, 58, 237, 0.18), rgba(124, 58, 237, 0.08));
+            color: #5b21b6;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 15px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-strong);
+        }
+
+        tbody td {
+            padding: 15px 18px;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.12);
+            color: #4b3a66;
+            font-size: 14.5px;
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+
+        tbody tr { transition: background .15s; }
+        tbody tr:hover { background: rgba(168, 85, 247, 0.08); }
+
+        td .name { font-weight: 600; color: #241538; }
+
+        .actions { display: flex; gap: 8px; }
+        .actions .button { padding: 8px 14px; font-size: 13px; border-radius: 10px; box-shadow: none; }
+        .actions .button:hover { transform: translateY(-1px); }
+
+        .messages { padding: 0; list-style: none; margin: 0 0 20px; }
+
+        .messages li {
+            padding: 13px 18px;
+            margin-bottom: 10px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            color: #065f46;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .messages li.error {
+            color: #991b1b;
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+
+        .messages li.info {
+            color: #5b21b6;
+            background: rgba(168, 85, 247, 0.12);
+            border-color: var(--border-strong);
+        }
+
+        form p { display: grid; gap: 7px; max-width: 560px; margin-bottom: 18px; }
+        form p label { font-size: 13px; font-weight: 600; color: #7c3aed; letter-spacing: 0.02em; }
+
+        .form-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+
+        .errorlist {
+            color: #b91c1c;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 48px 24px;
+            border: 1px dashed var(--border-strong);
+            border-radius: 18px;
+            background: rgba(246, 241, 255, 0.75);
+        }
+
+        .empty h2 { color: #5b21b6; }
+        .empty p { max-width: 420px; margin: 0 auto 20px; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .stat {
+            background: linear-gradient(180deg, #ffffff, #fdfaff);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px 22px;
+            box-shadow: 0 14px 34px rgba(76, 29, 149, 0.1);
+        }
+
+        .stat .value {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--purple-2);
+            line-height: 1.1;
+        }
+
+        .stat .label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .quick-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+
+        .check-group {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            background: #ffffff;
+            margin-bottom: 16px;
+            box-shadow: 0 14px 34px rgba(76, 29, 149, 0.08);
+        }
+
+        .check-group h3 {
+            margin: 0;
+            padding: 13px 18px;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #5b21b6;
+            background: linear-gradient(180deg, rgba(124, 58, 237, 0.16), rgba(124, 58, 237, 0.06));
+            border-bottom: 1px solid var(--border);
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 18px;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.12);
+            cursor: pointer;
+        }
+
+        .check-item:last-child { border-bottom: 0; }
+        .check-item:hover { background: rgba(168, 85, 247, 0.06); }
+        .check-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--purple-2); }
+        .check-item .code { font-weight: 700; color: var(--purple-2); min-width: 76px; }
+        .check-item .muted { color: var(--text-muted); font-size: 13px; margin-left: auto; }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--purple-2);
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid var(--border-strong);
+        }
+
+        .tag.green { color: #065f46; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); }
+
+        .form-note { color: var(--text-muted); font-size: 13.5px; margin-top: 10px; }
+
+        footer {
+            text-align: center;
+            padding: 26px 20px 40px;
+            color: #8b7aab;
+            font-size: 13px;
+        }
+
+        main, footer { position: relative; z-index: 1; }
+
+        .autumn-leaves {
+            position: fixed;
+            z-index: 0;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .autumn-leaf {
+            position: absolute;
+            top: -12vh;
+            left: var(--leaf-left);
+            font-size: var(--leaf-size);
+            opacity: 0;
+            animation: leaf-fall var(--leaf-duration) linear var(--leaf-delay) infinite;
+            will-change: transform, opacity;
+        }
+
+        .autumn-leaf:nth-child(1) { --leaf-left: 5%; --leaf-size: 19px; --leaf-duration: 17s; --leaf-delay: -11s; }
+        .autumn-leaf:nth-child(2) { --leaf-left: 16%; --leaf-size: 24px; --leaf-duration: 21s; --leaf-delay: -4s; }
+        .autumn-leaf:nth-child(3) { --leaf-left: 29%; --leaf-size: 16px; --leaf-duration: 19s; --leaf-delay: -15s; }
+        .autumn-leaf:nth-child(4) { --leaf-left: 42%; --leaf-size: 22px; --leaf-duration: 23s; --leaf-delay: -8s; }
+        .autumn-leaf:nth-child(5) { --leaf-left: 57%; --leaf-size: 18px; --leaf-duration: 18s; --leaf-delay: -13s; }
+        .autumn-leaf:nth-child(6) { --leaf-left: 69%; --leaf-size: 25px; --leaf-duration: 22s; --leaf-delay: -2s; }
+        .autumn-leaf:nth-child(7) { --leaf-left: 82%; --leaf-size: 17px; --leaf-duration: 20s; --leaf-delay: -17s; }
+        .autumn-leaf:nth-child(8) { --leaf-left: 94%; --leaf-size: 21px; --leaf-duration: 24s; --leaf-delay: -6s; }
+
+        @keyframes leaf-fall {
+            0% { opacity: 0; transform: translate3d(0, -4vh, 0) rotate(0deg); }
+            10% { opacity: 0.72; }
+            88% { opacity: 0.65; }
+            100% { opacity: 0; transform: translate3d(7vw, 118vh, 0) rotate(600deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .autumn-leaf { display: none; animation: none; }
+        }
+
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #11131b;
+            --bg-soft: #1b1d29;
+            --surface: #1c1f2c;
+            --surface-2: #252838;
+            --border: rgba(192, 132, 252, 0.2);
+            --border-strong: rgba(192, 132, 252, 0.38);
+            --text: #f2edf8;
+            --text-muted: #b6abc7;
+            --purple: #c084fc;
+            --purple-2: #a78bfa;
+            --purple-glow: rgba(167, 139, 250, 0.24);
+            --red: #fb7185;
+            --red-2: #f43f5e;
+            --red-glow: rgba(251, 113, 133, 0.22);
+            background: var(--bg);
+        }
+
+        html[data-theme="dark"] body {
+            background:
+                radial-gradient(900px 500px at 85% -10%, rgba(167, 139, 250, 0.13), transparent 60%),
+                radial-gradient(700px 450px at -10% 20%, rgba(251, 146, 60, 0.08), transparent 55%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        html[data-theme="dark"] header { background: rgba(25, 27, 39, 0.88); }
+        html[data-theme="dark"] .brand,
+        html[data-theme="dark"] nav a,
+        html[data-theme="dark"] nav .nav-logout { color: var(--text-muted); }
+        html[data-theme="dark"] nav a:hover,
+        html[data-theme="dark"] nav .nav-logout:hover,
+        html[data-theme="dark"] nav a[aria-current="page"] { color: #d8b4fe; }
+        html[data-theme="dark"] .nav-user { color: #d8b4fe; }
+        html[data-theme="dark"] h1 { background-image: linear-gradient(90deg, #d8b4fe, #c084fc 55%, #fda4af); }
+        html[data-theme="dark"] input[type="text"],
+        html[data-theme="dark"] input[type="email"],
+        html[data-theme="dark"] input[type="date"],
+        html[data-theme="dark"] input[type="search"],
+        html[data-theme="dark"] input[type="password"],
+        html[data-theme="dark"] textarea,
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] .form-panel input,
+        html[data-theme="dark"] .form-panel textarea,
+        html[data-theme="dark"] .form-panel select {
+            background: var(--surface-2);
+            color: var(--text);
+        }
+        html[data-theme="dark"] input::placeholder,
+        html[data-theme="dark"] textarea::placeholder { color: #9f92b3; }
+        html[data-theme="dark"] .button.secondary,
+        html[data-theme="dark"] .button.ghost { color: #d8b4fe; }
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .form-panel,
+        html[data-theme="dark"] .hero,
+        html[data-theme="dark"] .stat,
+        html[data-theme="dark"] .empty,
+        html[data-theme="dark"] table,
+        html[data-theme="dark"] .check-group,
+        html[data-theme="dark"] .check-group h3 {
+            background: var(--surface);
+            color: var(--text);
+        }
+        html[data-theme="dark"] .hero { border-color: var(--border-strong); }
+        html[data-theme="dark"] .hero p,
+        html[data-theme="dark"] .form-label,
+        html[data-theme="dark"] form p label { color: #d8b4fe; }
+        html[data-theme="dark"] thead th,
+        html[data-theme="dark"] .empty h2 { color: #d8b4fe; }
+        html[data-theme="dark"] tbody td,
+        html[data-theme="dark"] td .name { color: var(--text); }
+        html[data-theme="dark"] tbody tr:hover,
+        html[data-theme="dark"] .check-item:hover { background: rgba(192, 132, 252, 0.1); }
+        html[data-theme="dark"] tbody tr { background: var(--surface); }
+        html[data-theme="dark"] .tag.green { color: #86efac; }
+        html[data-theme="dark"] .messages li { color: #86efac; }
+        html[data-theme="dark"] .messages li.error,
+        html[data-theme="dark"] .errorlist,
+        html[data-theme="dark"] .invalid-feedback { color: #fda4af; }
+        html[data-theme="dark"] .messages li.info { color: #d8b4fe; }
+        html[data-theme="dark"] .check-item .code { color: #d8b4fe; }
+        html[data-theme="dark"] footer { color: #a99bb9; }
+
+        @media (max-width: 720px) {
+            body { padding-top: 130px; }
+            header { padding: 14px 18px; }
+            main { margin-top: 24px; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .actions { flex-wrap: wrap; }
+            table, thead, tbody, tr, th, td { display: block; }
+            thead { display: none; }
+            tbody tr {
+                margin-bottom: 12px;
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                overflow: hidden;
+                background: #ffffff;
+            }
+            tbody td {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                border-bottom: 1px solid rgba(168, 85, 247, 0.12);
+            }
+            tbody td::before {
+                content: attr(data-label);
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: #7c3aed;
+            }
+        }
+        {% block page_styles %}{% endblock %}
+    </style>
+</head>
+<body>
+    <div class="autumn-leaves" aria-hidden="true">
+        <span class="autumn-leaf">🍂</span>
+        <span class="autumn-leaf">🍁</span>
+        <span class="autumn-leaf">🍂</span>
+        <span class="autumn-leaf">🍁</span>
+        <span class="autumn-leaf">🍂</span>
+        <span class="autumn-leaf">🍁</span>
+        <span class="autumn-leaf">🍂</span>
+        <span class="autumn-leaf">🍁</span>
+    </div>
+    <header>
+        <a class="brand" href="{% url 'welcome' %}">
+            <span class="brand-mark">S</span>
+            <span>KBC_Student Management</span>
+        </a>
+        <nav>
+            {% with current_page=request.resolver_match.url_name %}
+                <a href="{% url 'welcome' %}"{% if current_page == 'welcome' %} aria-current="page"{% endif %}>Home</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}"{% if current_page == 'dashboard' or current_page == 'password_change' %} aria-current="page"{% endif %}>Dashboard</a>
+                    {% if user.is_admin_role %}
+                        <a href="{% url 'student_list' %}"{% if current_page == 'student_list' or current_page == 'student_create' or current_page == 'student_update' or current_page == 'student_delete' %} aria-current="page"{% endif %}>Students</a>
+                        <a href="{% url 'program_list' %}"{% if current_page == 'program_list' or current_page == 'program_create' or current_page == 'program_update' or current_page == 'program_delete' %} aria-current="page"{% endif %}>Programs</a>
+                        <a href="{% url 'teacher_list' %}"{% if current_page == 'teacher_list' or current_page == 'teacher_create' or current_page == 'teacher_update' or current_page == 'teacher_delete' %} aria-current="page"{% endif %}>Teachers</a>
+                        <a href="{% url 'subject_list' %}"{% if current_page == 'subject_list' or current_page == 'subject_create' or current_page == 'subject_update' or current_page == 'subject_delete' %} aria-current="page"{% endif %}>Subjects</a>
+                        <a href="{% url 'enrollment_list' %}"{% if current_page == 'enrollment_list' or current_page == 'enrollment_student_detail' or current_page == 'enrollment_student_edit' or current_page == 'enrollment_student_unenroll' or current_page == 'enrollment_delete' %} aria-current="page"{% endif %}>Enrollments</a>
+                    {% elif user.is_teacher_role %}
+                        <a href="{% url 'program_list' %}"{% if current_page == 'program_list' or current_page == 'program_create' or current_page == 'program_update' or current_page == 'program_delete' %} aria-current="page"{% endif %}>Programs</a>
+                        <a href="{% url 'subject_list' %}"{% if current_page == 'subject_list' or current_page == 'subject_create' or current_page == 'subject_update' or current_page == 'subject_delete' %} aria-current="page"{% endif %}>Subjects</a>
+                    {% else %}
+                        <a href="{% url 'enroll_subjects' %}"{% if current_page == 'enroll_subjects' %} aria-current="page"{% endif %}>Enroll</a>
+                        <a href="{% url 'my_subjects' %}"{% if current_page == 'my_subjects' or current_page == 'my_registration_edit' or current_page == 'my_registration_unenroll' or current_page == 'my_enrollment_delete' %} aria-current="page"{% endif %}>My Registration</a>
+                    {% endif %}
+                    <a href="{% url 'about' %}"{% if current_page == 'about' %} aria-current="page"{% endif %}>About</a>
+                    <span class="nav-user">{{ user.display_name }} · {{ user.get_role_display }}</span>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-logout" type="submit">Log out</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'about' %}"{% if current_page == 'about' %} aria-current="page"{% endif %}>About</a>
+                    <a href="{% url 'login' %}"{% if current_page == 'login' %} aria-current="page"{% endif %}>Log in</a>
+                    <a href="{% url 'signup' %}"{% if current_page == 'signup' %} aria-current="page"{% endif %}>Sign up</a>
+                {% endif %}
+            {% endwith %}
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+                <span aria-hidden="true">☾</span> <span class="theme-toggle-label">Dark mode</span>
+            </button>
+        </nav>
+    </header>
+    <script>
+        const header = document.querySelector("header");
+        const updateHeaderOffset = () => {
+            document.body.style.paddingTop = `${header.offsetHeight}px`;
+        };
+        updateHeaderOffset();
+        new ResizeObserver(updateHeaderOffset).observe(header);
+
+        const themeToggle = document.querySelector("#theme-toggle");
+        const themeLabel = themeToggle.querySelector(".theme-toggle-label");
+        const themeIcon = themeToggle.querySelector("[aria-hidden='true']");
+        const updateThemeToggle = () => {
+            const isDark = document.documentElement.dataset.theme === "dark";
+            themeToggle.setAttribute("aria-pressed", String(isDark));
+            themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+            themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+            themeIcon.textContent = isDark ? "☀" : "☾";
+        };
+        updateThemeToggle();
+        themeToggle.addEventListener("click", () => {
+            const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            document.documentElement.dataset.theme = nextTheme;
+            localStorage.setItem("kbc-theme", nextTheme);
+            updateThemeToggle();
+        });
+    </script>
+    <main>
+        {% if messages %}
+            <ul class="messages">{% for message in messages %}<li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer>KBC_Student Management System &mdash; built with Django</footer>
+    {% block page_scripts %}{% endblock %}
+</body>
+</html>

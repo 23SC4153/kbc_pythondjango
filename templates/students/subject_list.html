@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Directory</span>
+        <h1>Subjects</h1>
+    </div>
+    {% if user.can_manage_academics %}
+    <a class="button" href="{% url 'subject_create' %}">+ Add subject</a>
+    {% endif %}
+</div>
+<form method="get" class="search-bar">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search subjects by name, code, program..." aria-label="Search subjects">
+    <button type="submit">Search</button>
+</form>
+{% if subjects %}
+<table>
+    <thead><tr><th>Code</th><th>Name</th><th>Program</th><th>Teachers</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for subject in subjects %}
+    <tr>
+        <td data-label="Code"><span class="name">{{ subject.code }}</span></td>
+        <td data-label="Name">{{ subject.name }}</td>
+        <td data-label="Program">
+            {% if user.can_manage_academics %}
+            <a href="{% url 'program_update' subject.program.pk %}">{{ subject.program }}</a>
+            {% else %}{{ subject.program }}{% endif %}
+        </td>
+        <td data-label="Teachers">
+            {% for teacher in subject.teachers.all %}{{ teacher }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+        </td>
+        <td data-label="Actions" class="actions">
+            {% if user.can_manage_academics %}
+            <a class="button secondary" href="{% url 'subject_update' subject.pk %}">Edit</a>
+            <a class="button danger" href="{% url 'subject_delete' subject.pk %}">Delete</a>
+            {% else %}—{% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No subjects found</h2>
+    <p>Try a different search{% if user.can_manage_academics %}, or add your first subject to get started{% endif %}.</p>
+    {% if user.can_manage_academics %}
+    <a class="button" href="{% url 'subject_create' %}">+ Add subject</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
