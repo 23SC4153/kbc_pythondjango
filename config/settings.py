@@ -49,8 +49,6 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
-DEFAULT_ACCOUNT_PASSWORD = os.getenv("DEFAULT_ACCOUNT_PASSWORD", "changeme123")
-
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
@@ -63,7 +61,6 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -114,7 +111,7 @@ DATABASES = {
             **{
                 key: value
                 for key, value in database_config.items()
-                if key not in {"dbname", "user", "password", "host", "port"}
+                if key not in {"dbname", "user", "password", "host", "port", "sslmode"}
             },
             "sslmode": database_config.get(
                 "sslmode", os.getenv("POSTGRES_SSLMODE", "prefer")
