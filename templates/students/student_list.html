@@ -24,6 +24,7 @@
         <td data-label="Course">{{ student.course }}</td>
         <td data-label="Date of birth">{{ student.date_of_birth }}</td>
         <td data-label="Actions" class="actions">
+            <a class="button secondary" href="{% url 'student_detail' student.pk %}">View</a>
             <a class="button secondary" href="{% url 'student_update' student.pk %}">Edit</a>
             <a class="button danger" href="{% url 'student_delete' student.pk %}">Delete</a>
         </td>

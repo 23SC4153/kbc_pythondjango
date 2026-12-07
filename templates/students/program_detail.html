@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ program }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Program record</span>
+        <h1>{{ program.name }}</h1>
+    </div>
+    <div class="actions">
+        {% if user.can_manage_academics %}
+        <a class="button secondary" href="{% url 'program_update' program.pk %}">Edit</a>
+        {% endif %}
+        <a class="button ghost" href="{% url 'program_list' %}">Back to programs</a>
+    </div>
+</div>
+<div class="card">
+    <div class="detail-grid">
+        <div class="detail-item">
+            <span class="label">Program ID</span>
+            <span class="value">{{ program.pk }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Code</span>
+            <span class="value">{{ program.code }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Name</span>
+            <span class="value">{{ program.name }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Duration</span>
+            <span class="value">{{ program.duration_years }} year{{ program.duration_years|pluralize }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Created at</span>
+            <span class="value">{{ program.created_at }}</span>
+        </div>
+    </div>
+    {% if program.description %}
+    <div class="detail-item" style="text-align:left;">
+        <span class="label">Description</span>
+        <span class="value">{{ program.description }}</span>
+    </div>
+    {% endif %}
+</div>
+<h2 class="detail-section-title">Subjects ({{ subjects|length }})</h2>
+{% if subjects %}
+<table>
+    <thead><tr><th>Code</th><th>Subject</th><th>Teachers</th><th>Students enrolled</th></tr></thead>
+    <tbody>
+    {% for subject in subjects %}
+    <tr>
+        <td data-label="Code"><span class="name">{{ subject.code }}</span></td>
+        <td data-label="Subject">{{ subject.name }}</td>
+        <td data-label="Teachers">
+            {% for teacher in subject.teachers.all %}{{ teacher }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+        </td>
+        <td data-label="Students enrolled">{{ subject.student_count }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No subjects in this program</h2>
+    <p>This program does not have any subjects yet.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -25,10 +25,11 @@
         <td data-label="Duration">{{ program.duration_years }} year{{ program.duration_years|pluralize }}</td>
         <td data-label="Subjects">{{ program.subjects.count }}</td>
         <td data-label="Actions" class="actions">
+            <a class="button secondary" href="{% url 'program_detail' program.pk %}">View</a>
             {% if user.can_manage_academics %}
             <a class="button secondary" href="{% url 'program_update' program.pk %}">Edit</a>
             <a class="button danger" href="{% url 'program_delete' program.pk %}">Delete</a>
-            {% else %}—{% endif %}
+            {% endif %}
         </td>
     </tr>
     {% endfor %}

@@ -31,10 +31,11 @@
             {% for teacher in subject.teachers.all %}{{ teacher }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
         </td>
         <td data-label="Actions" class="actions">
+            <a class="button secondary" href="{% url 'subject_detail' subject.pk %}">View</a>
             {% if user.can_manage_academics %}
             <a class="button secondary" href="{% url 'subject_update' subject.pk %}">Edit</a>
             <a class="button danger" href="{% url 'subject_delete' subject.pk %}">Delete</a>
-            {% else %}—{% endif %}
+            {% endif %}
         </td>
     </tr>
     {% endfor %}

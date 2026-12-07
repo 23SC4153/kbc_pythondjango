@@ -599,3 +599,88 @@ class AccountLinkingTests(BaseAcademicsMixin, TestCase):
         self.assertRedirects(response, reverse("dashboard"))
         self.student_user.refresh_from_db()
         self.assertTrue(self.student_user.check_password("Brand-New-Pass1"))
+
+
+class DetailViewTests(BaseAcademicsMixin, TestCase):
+    def setUp(self):
+        self.client.login(username="admin@example.com", password=PASSWORD)
+
+    def test_student_detail_shows_profile_and_enrollments(self):
+        Enrollment.objects.create(student=self.student_record, subject=self.subject)
+        response = self.client.get(
+            reverse("student_detail", args=[self.student_record.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "students/student_detail.html")
+        self.assertContains(response, self.student_record.email)
+        self.assertContains(response, self.student_record.course)
+        self.assertContains(response, self.subject.code)
+        self.assertContains(
+            response,
+            f'href="{reverse("student_list")}" aria-current="page"',
+        )
+
+    def test_student_detail_lists_view_link_on_student_directory(self):
+        response = self.client.get(reverse("student_list"))
+        self.assertContains(
+            response, reverse("student_detail", args=[self.student_record.pk])
+        )
+
+    def test_teacher_detail_shows_profile_and_subjects(self):
+        response = self.client.get(
+            reverse("teacher_detail", args=[self.teacher_record.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "students/teacher_detail.html")
+        self.assertContains(response, self.teacher_record.email)
+        self.assertContains(response, self.teacher_record.department)
+        self.assertContains(response, self.subject.code)
+
+    def test_teacher_detail_lists_view_link_on_teacher_directory(self):
+        response = self.client.get(reverse("teacher_list"))
+        self.assertContains(
+            response, reverse("teacher_detail", args=[self.teacher_record.pk])
+        )
+
+    def test_program_detail_shows_subjects(self):
+        response = self.client.get(reverse("program_detail", args=[self.program.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "students/program_detail.html")
+        self.assertContains(response, self.program.code)
+        self.assertContains(response, self.subject.code)
+
+    def test_subject_detail_shows_teachers_and_enrolled_students(self):
+        Enrollment.objects.create(student=self.student_record, subject=self.subject)
+        response = self.client.get(reverse("subject_detail", args=[self.subject.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "students/subject_detail.html")
+        self.assertContains(response, self.subject.code)
+        self.assertContains(response, self.teacher_record.email)
+        self.assertContains(response, self.student_record.email)
+
+    def test_student_can_view_program_and_subject_details(self):
+        self.client.login(username="ada@example.com", password=PASSWORD)
+        for url in [
+            reverse("program_detail", args=[self.program.pk]),
+            reverse("subject_detail", args=[self.subject.pk]),
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_student_cannot_open_student_or_teacher_details(self):
+        self.client.login(username="ada@example.com", password=PASSWORD)
+        for url in [
+            reverse("student_detail", args=[self.student_record.pk]),
+            reverse("teacher_detail", args=[self.teacher_record.pk]),
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)
+
+    def test_teacher_cannot_open_student_or_teacher_details(self):
+        self.client.login(username="ana@example.com", password=PASSWORD)
+        for url in [
+            reverse("student_detail", args=[self.student_record.pk]),
+            reverse("teacher_detail", args=[self.teacher_record.pk]),
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)

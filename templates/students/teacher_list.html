@@ -23,6 +23,7 @@
         <td data-label="Department">{{ teacher.department|default:"—" }}</td>
         <td data-label="Subjects">{{ teacher.subjects.count }}</td>
         <td data-label="Actions" class="actions">
+            <a class="button secondary" href="{% url 'teacher_detail' teacher.pk %}">View</a>
             <a class="button secondary" href="{% url 'teacher_update' teacher.pk %}">Edit</a>
             <a class="button danger" href="{% url 'teacher_delete' teacher.pk %}">Delete</a>
         </td>

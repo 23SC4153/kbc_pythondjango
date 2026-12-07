@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ subject }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Subject record</span>
+        <h1>{{ subject.name }}</h1>
+    </div>
+    <div class="actions">
+        {% if user.can_manage_academics %}
+        <a class="button secondary" href="{% url 'subject_update' subject.pk %}">Edit</a>
+        {% endif %}
+        <a class="button ghost" href="{% url 'subject_list' %}">Back to subjects</a>
+    </div>
+</div>
+<div class="card">
+    <div class="detail-grid">
+        <div class="detail-item">
+            <span class="label">Subject ID</span>
+            <span class="value">{{ subject.pk }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Code</span>
+            <span class="value">{{ subject.code }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Name</span>
+            <span class="value">{{ subject.name }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Program</span>
+            <span class="value">{{ subject.program }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Created at</span>
+            <span class="value">{{ subject.created_at }}</span>
+        </div>
+    </div>
+</div>
+<h2 class="detail-section-title">Teachers ({{ subject.teachers.count }})</h2>
+{% if subject.teachers.exists %}
+<table>
+    <thead><tr><th>Name</th><th>Email</th><th>Department</th></tr></thead>
+    <tbody>
+    {% for teacher in subject.teachers.all %}
+    <tr>
+        <td data-label="Name"><span class="name">{{ teacher }}</span></td>
+        <td data-label="Email">{{ teacher.email }}</td>
+        <td data-label="Department">{{ teacher.department|default:"—" }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No teachers assigned</h2>
+    <p>This subject does not have any teachers yet.</p>
+</div>
+{% endif %}
+<h2 class="detail-section-title">Enrolled students ({{ enrollments|length }})</h2>
+{% if enrollments %}
+<table>
+    <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>Course</th><th>Enrolled</th></tr></thead>
+    <tbody>
+    {% for enrollment in enrollments %}
+    <tr>
+        <td data-label="Student ID">{{ enrollment.student.pk }}</td>
+        <td data-label="Name"><span class="name">{{ enrollment.student }}</span></td>
+        <td data-label="Email">{{ enrollment.student.email }}</td>
+        <td data-label="Course">{{ enrollment.student.course }}</td>
+        <td data-label="Enrolled">{{ enrollment.enrolled_at }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No students enrolled</h2>
+    <p>No students are currently enrolled in this subject.</p>
+</div>
+{% endif %}
+{% endblock %}

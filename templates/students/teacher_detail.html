@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ teacher }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Teacher record</span>
+        <h1>{{ teacher }}</h1>
+    </div>
+    <div class="actions">
+        <a class="button secondary" href="{% url 'teacher_update' teacher.pk %}">Edit</a>
+        <a class="button ghost" href="{% url 'teacher_list' %}">Back to teachers</a>
+    </div>
+</div>
+<div class="card">
+    <div class="detail-grid">
+        <div class="detail-item">
+            <span class="label">Teacher ID</span>
+            <span class="value">{{ teacher.pk }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Name</span>
+            <span class="value">{{ teacher.first_name }} {{ teacher.last_name }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Email</span>
+            <span class="value">{{ teacher.email }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Department</span>
+            <span class="value">{{ teacher.department|default:"—" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Hired at</span>
+            <span class="value">{{ teacher.hired_at }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Login account</span>
+            <span class="value">{{ teacher.user.username|default:"—" }}</span>
+        </div>
+    </div>
+</div>
+<h2 class="detail-section-title">Subjects taught ({{ subjects|length }})</h2>
+{% if subjects %}
+<table>
+    <thead><tr><th>Code</th><th>Subject</th><th>Program</th><th>Students enrolled</th></tr></thead>
+    <tbody>
+    {% for subject in subjects %}
+    <tr>
+        <td data-label="Code"><span class="name">{{ subject.code }}</span></td>
+        <td data-label="Subject">{{ subject.name }}</td>
+        <td data-label="Program">{{ subject.program }}</td>
+        <td data-label="Students enrolled">{{ subject.student_count }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No subjects assigned</h2>
+    <p>This teacher is not currently assigned to any subjects.</p>
+</div>
+{% endif %}
+{% endblock %}

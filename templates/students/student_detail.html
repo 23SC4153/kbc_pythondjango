@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ student }}{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <span class="badge">Student record</span>
+        <h1>{{ student }}</h1>
+    </div>
+    <div class="actions">
+        <a class="button secondary" href="{% url 'student_update' student.pk %}">Edit</a>
+        <a class="button ghost" href="{% url 'student_list' %}">Back to students</a>
+    </div>
+</div>
+<div class="card">
+    <div class="detail-grid">
+        <div class="detail-item">
+            <span class="label">Student ID</span>
+            <span class="value">{{ student.pk }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Name</span>
+            <span class="value">{{ student.first_name }} {{ student.last_name }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Email</span>
+            <span class="value">{{ student.email }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Course</span>
+            <span class="value">{{ student.course }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Date of birth</span>
+            <span class="value">{{ student.date_of_birth }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Enrolled at</span>
+            <span class="value">{{ student.enrolled_at }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="label">Login account</span>
+            <span class="value">{{ student.user.username|default:"—" }}</span>
+        </div>
+    </div>
+</div>
+<h2 class="detail-section-title">Enrolled subjects ({{ enrollments|length }})</h2>
+{% if enrollments %}
+<table>
+    <thead><tr><th>Code</th><th>Subject</th><th>Program</th><th>Teachers</th><th>Enrolled</th></tr></thead>
+    <tbody>
+    {% for enrollment in enrollments %}
+    <tr>
+        <td data-label="Code"><span class="name">{{ enrollment.subject.code }}</span></td>
+        <td data-label="Subject">{{ enrollment.subject.name }}</td>
+        <td data-label="Program">{{ enrollment.subject.program }}</td>
+        <td data-label="Teachers">
+            {% for teacher in enrollment.subject.teachers.all %}{{ teacher }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+        </td>
+        <td data-label="Enrolled">{{ enrollment.enrolled_at }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty">
+    <h2>No subjects enrolled</h2>
+    <p>This student is not currently enrolled in any subjects.</p>
+</div>
+{% endif %}
+{% endblock %}

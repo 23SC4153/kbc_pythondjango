@@ -79,6 +79,22 @@ def student_list(request):
 
 
 @admin_required
+def student_detail(request, pk):
+    student = get_object_or_404(Student.objects.select_related("user"), pk=pk)
+    enrollments = (
+        Enrollment.objects.filter(student=student)
+        .select_related("subject", "subject__program")
+        .prefetch_related("subject__teachers")
+        .order_by("subject__program__name", "subject__name")
+    )
+    return render(
+        request,
+        "students/student_detail.html",
+        {"student": student, "enrollments": enrollments},
+    )
+
+
+@admin_required
 def student_create(request):
     form = StudentForm(request.POST or None)
     if form.is_valid():
@@ -138,6 +154,21 @@ def program_list(request):
     return render(request, "students/program_list.html", {"programs": programs, "query": query})
 
 
+@login_required
+def program_detail(request, pk):
+    program = get_object_or_404(Program, pk=pk)
+    subjects = (
+        program.subjects.prefetch_related("teachers")
+        .annotate(student_count=models.Count("enrollments"))
+        .order_by("name")
+    )
+    return render(
+        request,
+        "students/program_detail.html",
+        {"program": program, "subjects": subjects},
+    )
+
+
 @staff_required
 def program_create(request):
     form = ProgramForm(request.POST or None)
@@ -183,6 +214,21 @@ def teacher_list(request):
             | models.Q(department__icontains=query)
         )
     return render(request, "students/teacher_list.html", {"teachers": teachers, "query": query})
+
+
+@admin_required
+def teacher_detail(request, pk):
+    teacher = get_object_or_404(Teacher.objects.prefetch_related("subjects__program"), pk=pk)
+    subjects = (
+        teacher.subjects.select_related("program")
+        .annotate(student_count=models.Count("enrollments"))
+        .order_by("program__name", "name")
+    )
+    return render(
+        request,
+        "students/teacher_detail.html",
+        {"teacher": teacher, "subjects": subjects},
+    )
 
 
 @admin_required
@@ -244,6 +290,23 @@ def subject_list(request):
             | models.Q(program__code__icontains=query)
         )
     return render(request, "students/subject_list.html", {"subjects": subjects, "query": query})
+
+
+@login_required
+def subject_detail(request, pk):
+    subject = get_object_or_404(
+        Subject.objects.select_related("program").prefetch_related("teachers"), pk=pk
+    )
+    enrollments = (
+        Enrollment.objects.filter(subject=subject)
+        .select_related("student")
+        .order_by("student__last_name", "student__first_name")
+    )
+    return render(
+        request,
+        "students/subject_detail.html",
+        {"subject": subject, "enrollments": enrollments},
+    )
 
 
 @staff_required

@@ -498,6 +498,38 @@
             margin-top: 6px;
         }
 
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            text-align: left;
+            margin: 4px 0 8px;
+        }
+
+        .detail-item .label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .detail-item .value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        .detail-section-title {
+            margin-top: 28px;
+            text-align: left;
+        }
+
+        .detail-section-title:first-child { margin-top: 0; }
+
         .quick-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
 
         .check-group {
@@ -736,14 +768,14 @@
                 {% if user.is_authenticated %}
                     <a href="{% url 'dashboard' %}"{% if current_page == 'dashboard' or current_page == 'password_change' %} aria-current="page"{% endif %}>Dashboard</a>
                     {% if user.is_admin_role %}
-                        <a href="{% url 'student_list' %}"{% if current_page == 'student_list' or current_page == 'student_create' or current_page == 'student_update' or current_page == 'student_delete' %} aria-current="page"{% endif %}>Students</a>
-                        <a href="{% url 'program_list' %}"{% if current_page == 'program_list' or current_page == 'program_create' or current_page == 'program_update' or current_page == 'program_delete' %} aria-current="page"{% endif %}>Programs</a>
-                        <a href="{% url 'teacher_list' %}"{% if current_page == 'teacher_list' or current_page == 'teacher_create' or current_page == 'teacher_update' or current_page == 'teacher_delete' %} aria-current="page"{% endif %}>Teachers</a>
-                        <a href="{% url 'subject_list' %}"{% if current_page == 'subject_list' or current_page == 'subject_create' or current_page == 'subject_update' or current_page == 'subject_delete' %} aria-current="page"{% endif %}>Subjects</a>
+                        <a href="{% url 'student_list' %}"{% if current_page == 'student_list' or current_page == 'student_create' or current_page == 'student_detail' or current_page == 'student_update' or current_page == 'student_delete' %} aria-current="page"{% endif %}>Students</a>
+                        <a href="{% url 'program_list' %}"{% if current_page == 'program_list' or current_page == 'program_create' or current_page == 'program_detail' or current_page == 'program_update' or current_page == 'program_delete' %} aria-current="page"{% endif %}>Programs</a>
+                        <a href="{% url 'teacher_list' %}"{% if current_page == 'teacher_list' or current_page == 'teacher_create' or current_page == 'teacher_detail' or current_page == 'teacher_update' or current_page == 'teacher_delete' %} aria-current="page"{% endif %}>Teachers</a>
+                        <a href="{% url 'subject_list' %}"{% if current_page == 'subject_list' or current_page == 'subject_create' or current_page == 'subject_detail' or current_page == 'subject_update' or current_page == 'subject_delete' %} aria-current="page"{% endif %}>Subjects</a>
                         <a href="{% url 'enrollment_list' %}"{% if current_page == 'enrollment_list' or current_page == 'enrollment_student_detail' or current_page == 'enrollment_student_edit' or current_page == 'enrollment_student_unenroll' or current_page == 'enrollment_delete' %} aria-current="page"{% endif %}>Enrollments</a>
                     {% elif user.is_teacher_role %}
-                        <a href="{% url 'program_list' %}"{% if current_page == 'program_list' or current_page == 'program_create' or current_page == 'program_update' or current_page == 'program_delete' %} aria-current="page"{% endif %}>Programs</a>
-                        <a href="{% url 'subject_list' %}"{% if current_page == 'subject_list' or current_page == 'subject_create' or current_page == 'subject_update' or current_page == 'subject_delete' %} aria-current="page"{% endif %}>Subjects</a>
+                        <a href="{% url 'program_list' %}"{% if current_page == 'program_list' or current_page == 'program_create' or current_page == 'program_detail' or current_page == 'program_update' or current_page == 'program_delete' %} aria-current="page"{% endif %}>Programs</a>
+                        <a href="{% url 'subject_list' %}"{% if current_page == 'subject_list' or current_page == 'subject_create' or current_page == 'subject_detail' or current_page == 'subject_update' or current_page == 'subject_delete' %} aria-current="page"{% endif %}>Subjects</a>
                     {% else %}
                         <a href="{% url 'enroll_subjects' %}"{% if current_page == 'enroll_subjects' %} aria-current="page"{% endif %}>Enroll</a>
                         <a href="{% url 'my_subjects' %}"{% if current_page == 'my_subjects' or current_page == 'my_registration_edit' or current_page == 'my_registration_unenroll' or current_page == 'my_enrollment_delete' %} aria-current="page"{% endif %}>My Registration</a>
