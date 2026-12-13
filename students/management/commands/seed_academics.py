@@ -2,7 +2,8 @@ from django.core.management.base import BaseCommand
 
 from accounts.models import Roles
 from accounts.services import ensure_account
-from students.models import Program, Subject, Teacher
+from students.models import Program, Subject
+from teachers.models import Teacher
 
 
 SAMPLE_PROGRAMS = [

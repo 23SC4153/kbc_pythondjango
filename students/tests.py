@@ -6,7 +6,9 @@ from django.urls import reverse
 from accounts.forms import StudentSignUpForm
 from accounts.models import Roles
 from .forms import StudentForm
-from .models import Enrollment, Program, Student, Subject, Teacher
+from teachers.models import Teacher
+
+from .models import Enrollment, Program, Student, Subject
 
 User = get_user_model()
 PASSWORD = "S3cret-pass"
@@ -631,7 +633,7 @@ class DetailViewTests(BaseAcademicsMixin, TestCase):
             reverse("teacher_detail", args=[self.teacher_record.pk])
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "students/teacher_detail.html")
+        self.assertTemplateUsed(response, "teachers/teacher_detail.html")
         self.assertContains(response, self.teacher_record.email)
         self.assertContains(response, self.teacher_record.department)
         self.assertContains(response, self.subject.code)

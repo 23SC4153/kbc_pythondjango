@@ -2,6 +2,7 @@ import os
 import secrets
 
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError
 
 
 def default_password():
@@ -78,3 +79,24 @@ def ensure_account(
         link.save(update_fields=["user"])
 
     return user, created
+
+
+def sync_profile_account(record, role, previous_email=None):
+    try:
+        return ensure_account(
+            email=record.email,
+            role=role,
+            first_name=record.first_name,
+            last_name=record.last_name,
+            link=record,
+            previous_email=previous_email,
+        )
+    except IntegrityError:
+        return None, False
+
+
+def created_account_message(user):
+    return (
+        f"Login created — username: {user.username}, "
+        f"password: {default_password()}. Share it with the user so they can change it."
+    )

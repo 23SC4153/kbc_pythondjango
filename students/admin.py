@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Enrollment, Program, Student, Subject, Teacher
+from .models import Enrollment, Program, Student, Subject
 
 
 @admin.register(Student)
@@ -13,12 +13,6 @@ class StudentAdmin(admin.ModelAdmin):
 class ProgramAdmin(admin.ModelAdmin):
     list_display = ("code", "name", "duration_years", "created_at")
     search_fields = ("code", "name", "description")
-
-
-@admin.register(Teacher)
-class TeacherAdmin(admin.ModelAdmin):
-    list_display = ("first_name", "last_name", "email", "department", "hired_at")
-    search_fields = ("first_name", "last_name", "email", "department")
 
 
 @admin.register(Subject)

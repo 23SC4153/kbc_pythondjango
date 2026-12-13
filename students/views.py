@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_required, staff_required, student_required
 from accounts.models import Roles
-from accounts.services import default_password, ensure_account
+from accounts.services import created_account_message, sync_profile_account
 
 from .forms import (
     BulkEnrollmentForm,
@@ -16,9 +16,8 @@ from .forms import (
     ProgramForm,
     StudentForm,
     SubjectForm,
-    TeacherForm,
 )
-from .models import Enrollment, Program, Student, Subject, Teacher
+from .models import Enrollment, Program, Student, Subject
 
 
 def welcome(request):
@@ -27,28 +26,6 @@ def welcome(request):
 
 def about(request):
     return render(request, "about.html")
-
-
-def _sync_account(record, role, previous_email=None):
-    try:
-        user, created = ensure_account(
-            email=record.email,
-            role=role,
-            first_name=record.first_name,
-            last_name=record.last_name,
-            link=record,
-            previous_email=previous_email,
-        )
-    except IntegrityError:
-        return None, False
-    return user, created
-
-
-def _created_account_message(user):
-    return (
-        f"Login created — username: {user.username}, "
-        f"password: {default_password()}. Share it with the user so they can change it."
-    )
 
 
 def _student_profile(request):
@@ -103,10 +80,10 @@ def student_create(request):
         except IntegrityError:
             form.add_error("email", "A student with this email already exists.")
         else:
-            user, created = _sync_account(student, Roles.STUDENT)
+            user, created = sync_profile_account(student, Roles.STUDENT)
             messages.success(
                 request,
-                _created_account_message(user) if created else "Student added successfully.",
+                created_account_message(user) if created else "Student added successfully.",
             )
             return redirect("student_list")
     return render(request, "students/student_form.html", {"form": form, "title": "Add student"})
@@ -123,7 +100,7 @@ def student_update(request, pk):
         except IntegrityError:
             form.add_error("email", "A student with this email already exists.")
         else:
-            _sync_account(student, Roles.STUDENT, previous_email=previous_email)
+            sync_profile_account(student, Roles.STUDENT, previous_email=previous_email)
             messages.success(request, "Student updated successfully.")
             return redirect("student_list")
     return render(request, "students/student_form.html", {"form": form, "title": "Edit student"})
@@ -198,82 +175,6 @@ def program_delete(request, pk):
         messages.success(request, "Program deleted successfully.")
         return redirect("program_list")
     return render(request, "students/program_confirm_delete.html", {"program": program})
-
-
-# --------------------------------------------------------------- teachers ---
-
-@admin_required
-def teacher_list(request):
-    query = request.GET.get("q", "").strip()
-    teachers = Teacher.objects.select_related("user")
-    if query:
-        teachers = teachers.filter(
-            models.Q(first_name__icontains=query)
-            | models.Q(last_name__icontains=query)
-            | models.Q(email__icontains=query)
-            | models.Q(department__icontains=query)
-        )
-    return render(request, "students/teacher_list.html", {"teachers": teachers, "query": query})
-
-
-@admin_required
-def teacher_detail(request, pk):
-    teacher = get_object_or_404(Teacher.objects.prefetch_related("subjects__program"), pk=pk)
-    subjects = (
-        teacher.subjects.select_related("program")
-        .annotate(student_count=models.Count("enrollments"))
-        .order_by("program__name", "name")
-    )
-    return render(
-        request,
-        "students/teacher_detail.html",
-        {"teacher": teacher, "subjects": subjects},
-    )
-
-
-@admin_required
-def teacher_create(request):
-    form = TeacherForm(request.POST or None)
-    if form.is_valid():
-        try:
-            teacher = form.save()
-        except IntegrityError:
-            form.add_error("email", "A teacher with this email already exists.")
-        else:
-            user, created = _sync_account(teacher, Roles.TEACHER)
-            messages.success(
-                request,
-                _created_account_message(user) if created else "Teacher added successfully.",
-            )
-            return redirect("teacher_list")
-    return render(request, "students/teacher_form.html", {"form": form, "title": "Add teacher"})
-
-
-@admin_required
-def teacher_update(request, pk):
-    teacher = get_object_or_404(Teacher, pk=pk)
-    previous_email = teacher.email
-    form = TeacherForm(request.POST or None, instance=teacher)
-    if form.is_valid():
-        try:
-            teacher = form.save()
-        except IntegrityError:
-            form.add_error("email", "A teacher with this email already exists.")
-        else:
-            _sync_account(teacher, Roles.TEACHER, previous_email=previous_email)
-            messages.success(request, "Teacher updated successfully.")
-            return redirect("teacher_list")
-    return render(request, "students/teacher_form.html", {"form": form, "title": "Edit teacher"})
-
-
-@admin_required
-def teacher_delete(request, pk):
-    teacher = get_object_or_404(Teacher, pk=pk)
-    if request.method == "POST":
-        teacher.delete()
-        messages.success(request, "Teacher deleted successfully.")
-        return redirect("teacher_list")
-    return render(request, "students/teacher_confirm_delete.html", {"teacher": teacher})
 
 
 # --------------------------------------------------------------- subjects ---

@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "crispy_bootstrap5",
     "accounts",
     "students",
+    "teachers",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

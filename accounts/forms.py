@@ -2,7 +2,8 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
 from django.db import transaction
 
-from students.models import Program, Student, Teacher
+from students.models import Program, Student
+from teachers.models import Teacher
 
 from .models import Roles, User
 

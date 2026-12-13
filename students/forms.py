@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Program, Student, Subject, Teacher
+from .models import Program, Student, Subject
 
 
 class StudentForm(forms.ModelForm):
@@ -32,12 +32,6 @@ class ProgramForm(forms.ModelForm):
     class Meta:
         model = Program
         fields = ["name", "code", "description", "duration_years"]
-
-
-class TeacherForm(forms.ModelForm):
-    class Meta:
-        model = Teacher
-        fields = ["first_name", "last_name", "email", "department"]
 
 
 class SubjectForm(forms.ModelForm):
